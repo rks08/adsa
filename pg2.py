@@ -1,56 +1,43 @@
 
 class Node:
-    def __init__(self, key):
-        self.key = key
-        self.left = None
-        self.right = None
-        self.height = 1
+    def __init__(self, k):
+        self.key, self.left, self.right, self.h = k, None, None, 1
 
-class AVLTree:
+class AVL:
     def height(self, r):
-        return r.height if r else 0
+        return r.h if r else 0
 
-    def balance(self, r):
-        return self.height(r.left) - self.height(r.right)
-
-    def rightRotate(self, y):
-        x = y.left
-        y.left = x.right
-        x.right = y
-        y.height = 1 + max(self.height(y.left), self.height(y.right))
-        x.height = 1 + max(self.height(x.left), self.height(x.right))
+    def rotate(self, r, right):
+        x = r.left if right else r.right
+        t = x.right if right else x.left
+        if right:
+            x.right, r.left = r, t
+        else:
+            x.left, r.right = r, t
+        r.h = 1 + max(self.height(r.left), self.height(r.right))
+        x.h = 1 + max(self.height(x.left), self.height(x.right))
         return x
 
-    def leftRotate(self, x):
-        y = x.right
-        x.right = y.left
-        y.left = x
-        x.height = 1 + max(self.height(x.left), self.height(x.right))
-        y.height = 1 + max(self.height(y.left), self.height(y.right))
-        return y
-
-    def insert(self, r, key):
+    def insert(self, r, k):
         if not r:
-            return Node(key)
-
-        if key < r.key:
-            r.left = self.insert(r.left, key)
+            return Node(k)
+        if k < r.key:
+            r.left = self.insert(r.left, k)
         else:
-            r.right = self.insert(r.right, key)
+            r.right = self.insert(r.right, k)
 
-        r.height = 1 + max(self.height(r.left), self.height(r.right))
-        b = self.balance(r)
+        r.h = 1 + max(self.height(r.left), self.height(r.right))
+        b = self.height(r.left) - self.height(r.right)
 
-        if b > 1 and key < r.left.key:
-            return self.rightRotate(r)
-        if b < -1 and key > r.right.key:
-            return self.leftRotate(r)
-        if b > 1 and key > r.left.key:
-            r.left = self.leftRotate(r.left)
-            return self.rightRotate(r)
-        if b < -1 and key < r.right.key:
-            r.right = self.rightRotate(r.right)
-            return self.leftRotate(r)
+        if b > 1:
+            if k > r.left.key:
+                r.left = self.rotate(r.left, False)
+            return self.rotate(r, True)
+
+        if b < -1:
+            if k < r.right.key:
+                r.right = self.rotate(r.right, True)
+            return self.rotate(r, False)
 
         return r
 
@@ -61,13 +48,12 @@ class AVLTree:
             self.inorder(r.right)
 
 
-avl = AVLTree()
+avl = AVL()
 root = None
-
 values = list(map(int, input("Enter elements: ").split()))
 
-for val in values:
-    root = avl.insert(root, val)
+for k in values:
+    root = avl.insert(root, k)
 
 print("Inorder Traversal of AVL Tree:", end=" ")
 avl.inorder(root)
